@@ -1,9 +1,91 @@
 ---
+Language: Cpp
 BasedOnStyle: LLVM
-UseTab: Never
-BreakBeforeBraces: Allman
+
 ColumnLimit: 120
+TabWidth: 4
+UseTab: Always
+MaxEmptyLinesToKeep: 2
+
+AlignAfterOpenBracket: AlwaysBreak
+AlignConsecutiveAssignments:
+    Enabled: true
+    AcrossComments: true
+AlignConsecutiveDeclarations:
+    Enabled: true
+AlignOperands: Align
+AlignTrailingComments:
+    Kind: Always
+    OverEmptyLines: 1
+
+AttributeMacros:
+    - UPROPERTY
+    - UFUNCTION
+    - RIGVM_METHOD
+
+StatementMacros:
+    - UPROPERTY
+    - UFUNCTION
+    - UDELEGATE
+    - RIGVM_METHOD
+    - UCLASS
+    - USTRUCT
+    - UENUM
+    - UINTERFACE
+    - GENERATED_BODY
+    - GENERATED_USTRUCT_BODY
+    - UMETA
+    - UPARAM
+
+AllowShortCaseLabelsOnASingleLine: true
+AlwaysBreakAfterDefinitionReturnType: None
+AlwaysBreakTemplateDeclarations: Yes
+BraceWrapping:
+    AfterCaseLabel: true
+    AfterClass: true
+    AfterControlStatement: true
+    AfterEnum: true
+    AfterFunction: true
+    AfterNamespace: true
+    AfterStruct: true
+    AfterUnion: true
+    AfterExternBlock: false
+    BeforeCatch: true
+    BeforeElse: true
+    BeforeLambdaBody: true
+    BeforeWhile: false
+    SplitEmptyFunction: true
+    SplitEmptyRecord: true
+    SplitEmptyNamespace: true
+
+BreakBeforeBinaryOperators: All
+BreakBeforeBraces: Allman
+BreakAfterReturnType: None
+
+IncludeCategories:
+    - Regex: '^<.*'
+      Priority: 1
+    - Regex: '^".*'
+      Priority: 2
+    - Regex: '.*'
+      Priority: 3
+
+IncludeIsMainRegex: '([-_](test|unittest))?$'
+
+IndentAccessModifiers: True
+IndentCaseBlocks: true
+IndentCaseLabels: true
 IndentWidth: 4
-SortIncludes: "false"
-AccessModifierOffset: -4
+
+InsertNewlineAtEOF: true
 NamespaceIndentation: All
+PointerAlignment: Left
+
+SpaceAfterTemplateKeyword: false
+SpaceBeforeParens: Never
+SpaceInEmptyParentheses: false
+SpacesInAngles: Never
+SpacesInConditionalStatement: false
+SpacesInCStyleCastParentheses: false
+SpacesInParentheses: false
+
