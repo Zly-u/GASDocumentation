@@ -11,19 +11,20 @@ class AGASDocumentationGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 
-public:
-	AGASDocumentationGameMode();
+	public:
+		AGASDocumentationGameMode();
 
-	void HeroDied(AController* Controller);
+		void HeroDied(AController* Controller);
 
-protected:
-	float RespawnDelay;
+	protected:
+		float RespawnDelay;
 
-	TSubclassOf<class AGDHeroCharacter> HeroClass;
+		TSubclassOf<class AGDHeroCharacter> HeroClass;
 
-	AActor* EnemySpawnPoint;
+		UPROPERTY(BlueprintReadWrite)
+		AActor* EnemySpawnPoint;
 
-	virtual void BeginPlay() override;
+		virtual void BeginPlay() override;
 
-	void RespawnHero(AController* Controller);
+		void RespawnHero(AController* Controller);
 };

@@ -14,7 +14,7 @@ class GASDOCUMENTATION_API UGDDamageTextWidgetComponent : public UWidgetComponen
 {
 	GENERATED_BODY()
 
-public:
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
-	void SetDamageText(float Damage);
+	public:
+		UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
+		void SetDamageText(float Damage);
 };

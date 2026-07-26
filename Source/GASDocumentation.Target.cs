@@ -1,7 +1,6 @@
 // Copyright 2020 Dan Kestranek.
 
 using UnrealBuildTool;
-using System.Collections.Generic;
 
 public class GASDocumentationTarget : TargetRules
 {

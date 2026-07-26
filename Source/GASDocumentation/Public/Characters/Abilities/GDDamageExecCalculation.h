@@ -13,9 +13,12 @@ UCLASS()
 class GASDOCUMENTATION_API UGDDamageExecCalculation : public UGameplayEffectExecutionCalculation
 {
 	GENERATED_BODY()
-	
-public:
-	UGDDamageExecCalculation();
 
-	virtual void Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, OUT FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const override;
+	public:
+		UGDDamageExecCalculation();
+
+		virtual void Execute_Implementation(
+			const FGameplayEffectCustomExecutionParameters& ExecutionParams,
+			OUT FGameplayEffectCustomExecutionOutput&       OutExecutionOutput
+			) const override;
 };

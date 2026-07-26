@@ -9,34 +9,36 @@
 UGDCharacterMovementComponent::UGDCharacterMovementComponent()
 {
 	SprintSpeedMultiplier = 1.4f;
-	ADSSpeedMultiplier = 0.5f;
+	ADSSpeedMultiplier    = 0.5f;
 }
 
 float UGDCharacterMovementComponent::GetMaxSpeed() const
 {
 	AGDCharacterBase* Owner = Cast<AGDCharacterBase>(GetOwner());
-	if (!Owner)
+	if(!Owner)
 	{
 		UE_LOG(LogTemp, Error, TEXT("%s() No Owner"), *FString(__FUNCTION__));
 		return Super::GetMaxSpeed();
 	}
 
-	if (!Owner->IsAlive())
+	if(!Owner->IsAlive())
 	{
 		return 0.0f;
 	}
 
-	if (Owner->GetAbilitySystemComponent()->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(FName("State.Debuff.Stun"))))
+	if(Owner->GetAbilitySystemComponent()->HasMatchingGameplayTag(
+		FGameplayTag::RequestGameplayTag(FName("State.Debuff.Stun"))
+		))
 	{
 		return 0.0f;
 	}
 
-	if (RequestToStartSprinting)
+	if(RequestToStartSprinting)
 	{
 		return Owner->GetMoveSpeed() * SprintSpeedMultiplier;
 	}
 
-	if (RequestToStartADS)
+	if(RequestToStartADS)
 	{
 		return Owner->GetMoveSpeed() * ADSSpeedMultiplier;
 	}
@@ -56,17 +58,17 @@ void UGDCharacterMovementComponent::UpdateFromCompressedFlags(uint8 Flags)
 	RequestToStartADS = (Flags & FSavedMove_Character::FLAG_Custom_1) != 0;
 }
 
-FNetworkPredictionData_Client * UGDCharacterMovementComponent::GetPredictionData_Client() const
+FNetworkPredictionData_Client* UGDCharacterMovementComponent::GetPredictionData_Client() const
 {
 	check(PawnOwner != NULL);
 
-	if (!ClientPredictionData)
+	if(!ClientPredictionData)
 	{
 		UGDCharacterMovementComponent* MutableThis = const_cast<UGDCharacterMovementComponent*>(this);
 
-		MutableThis->ClientPredictionData = new FGDNetworkPredictionData_Client(*this);
+		MutableThis->ClientPredictionData                         = new FGDNetworkPredictionData_Client(*this);
 		MutableThis->ClientPredictionData->MaxSmoothNetUpdateDist = 92.f;
-		MutableThis->ClientPredictionData->NoSmoothNetUpdateDist = 140.f;
+		MutableThis->ClientPredictionData->NoSmoothNetUpdateDist  = 140.f;
 	}
 
 	return ClientPredictionData;
@@ -97,19 +99,19 @@ void UGDCharacterMovementComponent::FGDSavedMove::Clear()
 	Super::Clear();
 
 	SavedRequestToStartSprinting = false;
-	SavedRequestToStartADS = false;
+	SavedRequestToStartADS       = false;
 }
 
 uint8 UGDCharacterMovementComponent::FGDSavedMove::GetCompressedFlags() const
 {
 	uint8 Result = Super::GetCompressedFlags();
 
-	if (SavedRequestToStartSprinting)
+	if(SavedRequestToStartSprinting)
 	{
 		Result |= FLAG_Custom_0;
 	}
 
-	if (SavedRequestToStartADS)
+	if(SavedRequestToStartADS)
 	{
 		Result |= FLAG_Custom_1;
 	}
@@ -117,15 +119,18 @@ uint8 UGDCharacterMovementComponent::FGDSavedMove::GetCompressedFlags() const
 	return Result;
 }
 
-bool UGDCharacterMovementComponent::FGDSavedMove::CanCombineWith(const FSavedMovePtr & NewMove, ACharacter * Character, float MaxDelta) const
+bool UGDCharacterMovementComponent::FGDSavedMove::CanCombineWith(
+	const FSavedMovePtr& NewMove, ACharacter* Character,
+	float                MaxDelta
+	) const
 {
 	//Set which moves can be combined together. This will depend on the bit flags that are used.
-	if (SavedRequestToStartSprinting != ((FGDSavedMove*)&NewMove)->SavedRequestToStartSprinting)
+	if(SavedRequestToStartSprinting != ((FGDSavedMove*)&NewMove)->SavedRequestToStartSprinting)
 	{
 		return false;
 	}
 
-	if (SavedRequestToStartADS != ((FGDSavedMove*)&NewMove)->SavedRequestToStartADS)
+	if(SavedRequestToStartADS != ((FGDSavedMove*)&NewMove)->SavedRequestToStartADS)
 	{
 		return false;
 	}
@@ -133,34 +138,44 @@ bool UGDCharacterMovementComponent::FGDSavedMove::CanCombineWith(const FSavedMov
 	return Super::CanCombineWith(NewMove, Character, MaxDelta);
 }
 
-void UGDCharacterMovementComponent::FGDSavedMove::SetMoveFor(ACharacter * Character, float InDeltaTime, FVector const & NewAccel, FNetworkPredictionData_Client_Character & ClientData)
+void UGDCharacterMovementComponent::FGDSavedMove::SetMoveFor(
+	ACharacter*                              Character, float InDeltaTime,
+	const FVector&                           NewAccel,
+	FNetworkPredictionData_Client_Character& ClientData
+	)
 {
 	Super::SetMoveFor(Character, InDeltaTime, NewAccel, ClientData);
 
-	UGDCharacterMovementComponent* CharacterMovement = Cast<UGDCharacterMovementComponent>(Character->GetCharacterMovement());
-	if (CharacterMovement)
+	UGDCharacterMovementComponent* CharacterMovement = Cast<UGDCharacterMovementComponent>(
+		Character->GetCharacterMovement()
+		);
+	if(CharacterMovement)
 	{
 		SavedRequestToStartSprinting = CharacterMovement->RequestToStartSprinting;
-		SavedRequestToStartADS = CharacterMovement->RequestToStartADS;
+		SavedRequestToStartADS       = CharacterMovement->RequestToStartADS;
 	}
 }
 
-void UGDCharacterMovementComponent::FGDSavedMove::PrepMoveFor(ACharacter * Character)
+void UGDCharacterMovementComponent::FGDSavedMove::PrepMoveFor(ACharacter* Character)
 {
 	Super::PrepMoveFor(Character);
 
-	UGDCharacterMovementComponent* CharacterMovement = Cast<UGDCharacterMovementComponent>(Character->GetCharacterMovement());
-	if (CharacterMovement)
+	UGDCharacterMovementComponent* CharacterMovement = Cast<UGDCharacterMovementComponent>(
+		Character->GetCharacterMovement()
+		);
+	if(CharacterMovement)
 	{
 	}
 }
 
-UGDCharacterMovementComponent::FGDNetworkPredictionData_Client::FGDNetworkPredictionData_Client(const UCharacterMovementComponent & ClientMovement)
+UGDCharacterMovementComponent::FGDNetworkPredictionData_Client::FGDNetworkPredictionData_Client(
+	const UCharacterMovementComponent& ClientMovement
+	)
 	: Super(ClientMovement)
 {
 }
 
 FSavedMovePtr UGDCharacterMovementComponent::FGDNetworkPredictionData_Client::AllocateNewMove()
 {
-	return FSavedMovePtr(new FGDSavedMove());
+	return MakeShared<FGDSavedMove>();
 }

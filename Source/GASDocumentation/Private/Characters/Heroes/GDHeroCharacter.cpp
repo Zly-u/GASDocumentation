@@ -18,7 +18,8 @@
 #include "UI/GDFloatingStatusBarWidget.h"
 #include "UObject/ConstructorHelpers.h"
 
-AGDHeroCharacter::AGDHeroCharacter(const class FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
+AGDHeroCharacter::AGDHeroCharacter(const class FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
 {
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(FName("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
@@ -31,7 +32,7 @@ AGDHeroCharacter::AGDHeroCharacter(const class FObjectInitializer& ObjectInitial
 
 	GunComponent = CreateDefaultSubobject<USkeletalMeshComponent>(FName("Gun"));
 
-	GetCapsuleComponent()->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
 	// Makes sure that the animations play on the Server so that we can use bone and socket transforms
 	// to do things like spawning projectiles and other FX.
@@ -45,10 +46,20 @@ AGDHeroCharacter::AGDHeroCharacter(const class FObjectInitializer& ObjectInitial
 	UIFloatingStatusBarComponent->SetWidgetSpace(EWidgetSpace::Screen);
 	UIFloatingStatusBarComponent->SetDrawSize(FVector2D(500, 500));
 
-	UIFloatingStatusBarClass = StaticLoadClass(UObject::StaticClass(), nullptr, TEXT("/Game/GASDocumentation/UI/UI_FloatingStatusBar_Hero.UI_FloatingStatusBar_Hero_C"));
-	if (!UIFloatingStatusBarClass)
+	UIFloatingStatusBarClass = StaticLoadClass(
+		UObject::StaticClass(), nullptr,
+		TEXT(
+			"/Game/GASDocumentation/UI/UI_FloatingStatusBar_Hero.UI_FloatingStatusBar_Hero_C"
+			)
+		);
+	if(!UIFloatingStatusBarClass)
 	{
-		UE_LOG(LogTemp, Error, TEXT("%s() Failed to find UIFloatingStatusBarClass. If it was moved, please update the reference location in C++."), *FString(__FUNCTION__));
+		UE_LOG(
+			LogTemp, Error,
+			TEXT(
+				"%s() Failed to find UIFloatingStatusBarClass. If it was moved, please update the reference location in C++."
+			), *FString(__FUNCTION__)
+			);
 	}
 
 	AIControllerClass = AGDHeroAIController::StaticClass();
@@ -74,12 +85,12 @@ void AGDHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 }
 
 // Server only
-void AGDHeroCharacter::PossessedBy(AController * NewController)
+void AGDHeroCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 
 	AGDPlayerState* PS = GetPlayerState<AGDPlayerState>();
-	if (PS)
+	if(PS)
 	{
 		// Set the ASC on the Server. Clients do this in OnRep_PlayerState()
 		AbilitySystemComponent = Cast<UGDAbilitySystemComponent>(PS->GetAbilitySystemComponent());
@@ -94,7 +105,6 @@ void AGDHeroCharacter::PossessedBy(AController * NewController)
 		// For now assume possession = spawn/respawn.
 		InitializeAttributes();
 
-		
 		// Respawn specific things that won't affect first possession.
 
 		// Forcibly set the DeadTag count to 0
@@ -107,13 +117,12 @@ void AGDHeroCharacter::PossessedBy(AController * NewController)
 
 		// End respawn specific things
 
-
 		AddStartupEffects();
 
 		AddCharacterAbilities();
 
 		AGDPlayerController* PC = Cast<AGDPlayerController>(GetController());
-		if (PC)
+		if(PC)
 		{
 			PC->CreateHUD();
 		}
@@ -122,12 +131,12 @@ void AGDHeroCharacter::PossessedBy(AController * NewController)
 	}
 }
 
-USpringArmComponent * AGDHeroCharacter::GetCameraBoom()
+USpringArmComponent* AGDHeroCharacter::GetCameraBoom()
 {
 	return CameraBoom;
 }
 
-UCameraComponent * AGDHeroCharacter::GetFollowCamera()
+UCameraComponent* AGDHeroCharacter::GetFollowCamera()
 {
 	return FollowCamera;
 }
@@ -142,23 +151,23 @@ FVector AGDHeroCharacter::GetStartingCameraBoomLocation()
 	return StartingCameraBoomLocation;
 }
 
-UGDFloatingStatusBarWidget * AGDHeroCharacter::GetFloatingStatusBar()
+UGDFloatingStatusBarWidget* AGDHeroCharacter::GetFloatingStatusBar()
 {
 	return UIFloatingStatusBar;
 }
 
-USkeletalMeshComponent * AGDHeroCharacter::GetGunComponent() const
+USkeletalMeshComponent* AGDHeroCharacter::GetGunComponent() const
 {
 	return GunComponent;
 }
 
 void AGDHeroCharacter::FinishDying()
 {
-	if (GetLocalRole() == ROLE_Authority)
+	if(GetLocalRole() == ROLE_Authority)
 	{
 		AGASDocumentationGameMode* GM = Cast<AGASDocumentationGameMode>(GetWorld()->GetAuthGameMode());
 
-		if (GM)
+		if(GM)
 		{
 			GM->HeroDied(GetController());
 		}
@@ -182,22 +191,25 @@ void AGDHeroCharacter::BeginPlay()
 	InitializeFloatingStatusBar();
 
 	StartingCameraBoomArmLength = CameraBoom->TargetArmLength;
-	StartingCameraBoomLocation = CameraBoom->GetRelativeLocation();
+	StartingCameraBoomLocation  = CameraBoom->GetRelativeLocation();
 }
 
 void AGDHeroCharacter::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
-	if (GunComponent && GetMesh())
+	if(GunComponent && GetMesh())
 	{
-		GunComponent->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName("GunSocket"));
+		GunComponent->AttachToComponent(
+			GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+			FName("GunSocket")
+			);
 	}
 }
 
 void AGDHeroCharacter::LookUp(float Value)
 {
-	if (IsAlive())
+	if(IsAlive())
 	{
 		AddControllerPitchInput(Value);
 	}
@@ -205,7 +217,7 @@ void AGDHeroCharacter::LookUp(float Value)
 
 void AGDHeroCharacter::LookUpRate(float Value)
 {
-	if (IsAlive())
+	if(IsAlive())
 	{
 		AddControllerPitchInput(Value * BaseLookUpRate * GetWorld()->DeltaTimeSeconds);
 	}
@@ -213,7 +225,7 @@ void AGDHeroCharacter::LookUpRate(float Value)
 
 void AGDHeroCharacter::Turn(float Value)
 {
-	if (IsAlive())
+	if(IsAlive())
 	{
 		AddControllerYawInput(Value);
 	}
@@ -221,7 +233,7 @@ void AGDHeroCharacter::Turn(float Value)
 
 void AGDHeroCharacter::TurnRate(float Value)
 {
-	if (IsAlive())
+	if(IsAlive())
 	{
 		AddControllerYawInput(Value * BaseTurnRate * GetWorld()->DeltaTimeSeconds);
 	}
@@ -240,19 +252,19 @@ void AGDHeroCharacter::MoveRight(float Value)
 void AGDHeroCharacter::InitializeFloatingStatusBar()
 {
 	// Only create once
-	if (UIFloatingStatusBar || !AbilitySystemComponent.IsValid())
+	if(UIFloatingStatusBar || !AbilitySystemComponent.IsValid())
 	{
 		return;
 	}
 
 	// Setup UI for Locally Owned Players only, not AI or the server's copy of the PlayerControllers
 	AGDPlayerController* PC = Cast<AGDPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
-	if (PC && PC->IsLocalPlayerController())
+	if(PC && PC->IsLocalPlayerController())
 	{
-		if (UIFloatingStatusBarClass)
+		if(UIFloatingStatusBarClass)
 		{
 			UIFloatingStatusBar = CreateWidget<UGDFloatingStatusBarWidget>(PC, UIFloatingStatusBarClass);
-			if (UIFloatingStatusBar && UIFloatingStatusBarComponent)
+			if(UIFloatingStatusBar && UIFloatingStatusBarComponent)
 			{
 				UIFloatingStatusBarComponent->SetWidget(UIFloatingStatusBar);
 
@@ -270,7 +282,7 @@ void AGDHeroCharacter::OnRep_PlayerState()
 	Super::OnRep_PlayerState();
 
 	AGDPlayerState* PS = GetPlayerState<AGDPlayerState>();
-	if (PS)
+	if(PS)
 	{
 		// Set the ASC for clients. Server does this in PossessedBy.
 		AbilitySystemComponent = Cast<UGDAbilitySystemComponent>(PS->GetAbilitySystemComponent());
@@ -289,14 +301,13 @@ void AGDHeroCharacter::OnRep_PlayerState()
 		InitializeAttributes();
 
 		AGDPlayerController* PC = Cast<AGDPlayerController>(GetController());
-		if (PC)
+		if(PC)
 		{
 			PC->CreateHUD();
 		}
 
 		// Simulated on proxies don't have their PlayerStates yet when BeginPlay is called so we call it again here
 		InitializeFloatingStatusBar();
-
 
 		// Respawn specific things that won't affect first possession.
 
@@ -312,11 +323,21 @@ void AGDHeroCharacter::OnRep_PlayerState()
 
 void AGDHeroCharacter::BindASCInput()
 {
-	if (!ASCInputBound && AbilitySystemComponent.IsValid() && IsValid(InputComponent))
+	if(!ASCInputBound && AbilitySystemComponent.IsValid() && IsValid(InputComponent))
 	{
-		FTopLevelAssetPath AbilityEnumAssetPath = FTopLevelAssetPath(FName("/Script/GASDocumentation"), FName("EGDAbilityInputID"));
-		AbilitySystemComponent->BindAbilityActivationToInputComponent(InputComponent, FGameplayAbilityInputBinds(FString("ConfirmTarget"),
-			FString("CancelTarget"), AbilityEnumAssetPath, static_cast<int32>(EGDAbilityInputID::Confirm), static_cast<int32>(EGDAbilityInputID::Cancel)));
+		FTopLevelAssetPath AbilityEnumAssetPath = FTopLevelAssetPath(
+			FName("/Script/GASDocumentation"),
+			FName("EGDAbilityInputID")
+			);
+		AbilitySystemComponent->BindAbilityActivationToInputComponent(
+			InputComponent, FGameplayAbilityInputBinds(
+				FString("ConfirmTarget"),
+				FString("CancelTarget"), AbilityEnumAssetPath,
+				static_cast<int32>(
+					EGDAbilityInputID::Confirm),
+				static_cast<int32>(EGDAbilityInputID::Cancel)
+				)
+			);
 
 		ASCInputBound = true;
 	}

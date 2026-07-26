@@ -15,35 +15,34 @@ class GASDOCUMENTATION_API AGDMinionCharacter : public AGDCharacterBase
 {
 	GENERATED_BODY()
 
-public:
-	AGDMinionCharacter(const class FObjectInitializer& ObjectInitializer);
+	public:
+		AGDMinionCharacter(const class FObjectInitializer& ObjectInitializer);
 
-protected:
+	protected:
+		// Actual hard pointer to AbilitySystemComponent
+		UPROPERTY()
+		class UGDAbilitySystemComponent* HardRefAbilitySystemComponent;
 
-	// Actual hard pointer to AbilitySystemComponent
-	UPROPERTY()
-	class UGDAbilitySystemComponent* HardRefAbilitySystemComponent;
+		// Actual hard pointer to AttributeSetBase
+		UPROPERTY()
+		class UGDAttributeSetBase* HardRefAttributeSetBase;
 
-	// Actual hard pointer to AttributeSetBase
-	UPROPERTY()
-	class UGDAttributeSetBase* HardRefAttributeSetBase;
-	
-	virtual void BeginPlay() override;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "GASDocumentation|UI")
-	TSubclassOf<class UGDFloatingStatusBarWidget> UIFloatingStatusBarClass;
+		virtual void BeginPlay() override;
 
-	UPROPERTY()
-	class UGDFloatingStatusBarWidget* UIFloatingStatusBar;
+		UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "GASDocumentation|UI")
+		TSubclassOf<class UGDFloatingStatusBarWidget> UIFloatingStatusBarClass;
 
-	UPROPERTY(BlueprintReadOnly, VisibleAnywhere, Category = "GASDocumentation|UI")
-	class UWidgetComponent* UIFloatingStatusBarComponent;
+		UPROPERTY()
+		class UGDFloatingStatusBarWidget* UIFloatingStatusBar;
 
-	FDelegateHandle HealthChangedDelegateHandle;
+		UPROPERTY(BlueprintReadOnly, VisibleAnywhere, Category = "GASDocumentation|UI")
+		class UWidgetComponent* UIFloatingStatusBarComponent;
 
-	// Attribute changed callbacks
-	virtual void HealthChanged(const FOnAttributeChangeData& Data);
+		FDelegateHandle HealthChangedDelegateHandle;
 
-	// Tag change callbacks
-	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
+		// Attribute changed callbacks
+		virtual void HealthChanged(const FOnAttributeChangeData& Data);
+
+		// Tag change callbacks
+		virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 };

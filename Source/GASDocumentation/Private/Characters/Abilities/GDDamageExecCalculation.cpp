@@ -37,7 +37,10 @@ UGDDamageExecCalculation::UGDDamageExecCalculation()
 	RelevantAttributesToCapture.Add(DamageStatics().ArmorDef);
 }
 
-void UGDDamageExecCalculation::Execute_Implementation(const FGameplayEffectCustomExecutionParameters & ExecutionParams, OUT FGameplayEffectCustomExecutionOutput & OutExecutionOutput) const
+void UGDDamageExecCalculation::Execute_Implementation(
+	const FGameplayEffectCustomExecutionParameters& ExecutionParams,
+	OUT FGameplayEffectCustomExecutionOutput&       OutExecutionOutput
+	) const
 {
 	UAbilitySystemComponent* TargetAbilitySystemComponent = ExecutionParams.GetTargetAbilitySystemComponent();
 	UAbilitySystemComponent* SourceAbilitySystemComponent = ExecutionParams.GetSourceAbilitySystemComponent();
@@ -63,21 +66,25 @@ void UGDDamageExecCalculation::Execute_Implementation(const FGameplayEffectCusto
 	// Capture optional damage value set on the damage GE as a CalculationModifier under the ExecutionCalculation
 	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().DamageDef, EvaluationParameters, Damage);
 	// Add SetByCaller damage if it exists
-	Damage += FMath::Max<float>(Spec.GetSetByCallerMagnitude(FGameplayTag::RequestGameplayTag(FName("Data.Damage")), false, -1.0f), 0.0f);
+	Damage += FMath::Max<float>(
+		Spec.GetSetByCallerMagnitude(FGameplayTag::RequestGameplayTag(FName("Data.Damage")), false, -1.0f), 0.0f
+		);
 
 	float UnmitigatedDamage = Damage; // Can multiply any damage boosters here
-	
+
 	float MitigatedDamage = (UnmitigatedDamage) * (100 / (100 + Armor));
 
-	if (MitigatedDamage > 0.f)
+	if(MitigatedDamage > 0.f)
 	{
 		// Set the Target's damage meta attribute
-		OutExecutionOutput.AddOutputModifier(FGameplayModifierEvaluatedData(DamageStatics().DamageProperty, EGameplayModOp::Additive, MitigatedDamage));
+		OutExecutionOutput.AddOutputModifier(
+			FGameplayModifierEvaluatedData(DamageStatics().DamageProperty, EGameplayModOp::Additive, MitigatedDamage)
+			);
 	}
 
 	// Broadcast damages to Target ASC
 	UGDAbilitySystemComponent* TargetASC = Cast<UGDAbilitySystemComponent>(TargetAbilitySystemComponent);
-	if (TargetASC)
+	if(TargetASC)
 	{
 		UGDAbilitySystemComponent* SourceASC = Cast<UGDAbilitySystemComponent>(SourceAbilitySystemComponent);
 		TargetASC->ReceiveDamage(SourceASC, UnmitigatedDamage, MitigatedDamage);

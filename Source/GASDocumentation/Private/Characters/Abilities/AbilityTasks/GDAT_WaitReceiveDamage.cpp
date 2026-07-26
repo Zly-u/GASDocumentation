@@ -13,7 +13,7 @@ UGDAT_WaitReceiveDamage::UGDAT_WaitReceiveDamage(const FObjectInitializer& Objec
 UGDAT_WaitReceiveDamage* UGDAT_WaitReceiveDamage::WaitReceiveDamage(UGameplayAbility* OwningAbility, bool InTriggerOnce)
 {
 	UGDAT_WaitReceiveDamage* MyObj = NewAbilityTask<UGDAT_WaitReceiveDamage>(OwningAbility);
-	MyObj->TriggerOnce = InTriggerOnce;
+	MyObj->TriggerOnce             = InTriggerOnce;
 	return MyObj;
 }
 
@@ -21,7 +21,7 @@ void UGDAT_WaitReceiveDamage::Activate()
 {
 	UGDAbilitySystemComponent* GDASC = Cast<UGDAbilitySystemComponent>(AbilitySystemComponent);
 
-	if (GDASC)
+	if(GDASC)
 	{
 		GDASC->ReceivedDamage.AddDynamic(this, &UGDAT_WaitReceiveDamage::OnDamageReceived);
 	}
@@ -31,7 +31,7 @@ void UGDAT_WaitReceiveDamage::OnDestroy(bool AbilityIsEnding)
 {
 	UGDAbilitySystemComponent* GDASC = Cast<UGDAbilitySystemComponent>(AbilitySystemComponent);
 
-	if (GDASC)
+	if(GDASC)
 	{
 		GDASC->ReceivedDamage.RemoveDynamic(this, &UGDAT_WaitReceiveDamage::OnDamageReceived);
 	}
@@ -39,14 +39,17 @@ void UGDAT_WaitReceiveDamage::OnDestroy(bool AbilityIsEnding)
 	Super::OnDestroy(AbilityIsEnding);
 }
 
-void UGDAT_WaitReceiveDamage::OnDamageReceived(UGDAbilitySystemComponent* SourceASC, float UnmitigatedDamage, float MitigatedDamage)
+void UGDAT_WaitReceiveDamage::OnDamageReceived(
+	UGDAbilitySystemComponent* SourceASC, float UnmitigatedDamage,
+	float                      MitigatedDamage
+	)
 {
-	if (ShouldBroadcastAbilityTaskDelegates())
+	if(ShouldBroadcastAbilityTaskDelegates())
 	{
 		OnDamage.Broadcast(SourceASC, UnmitigatedDamage, MitigatedDamage);
 	}
 
-	if (TriggerOnce)
+	if(TriggerOnce)
 	{
 		EndTask();
 	}

@@ -15,38 +15,42 @@ UCLASS()
 class GASDOCUMENTATION_API UGDGA_FireGun : public UGDGameplayAbility
 {
 	GENERATED_BODY()
-	
-public:
-	UGDGA_FireGun();
 
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
-	UAnimMontage* FireHipMontage;
+	public:
+		UGDGA_FireGun();
 
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
-	UAnimMontage* FireIronsightsMontage;
+		UPROPERTY(BlueprintReadOnly, EditAnywhere)
+		UAnimMontage* FireHipMontage;
 
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
-	TSubclassOf<AGDProjectile> ProjectileClass;
+		UPROPERTY(BlueprintReadOnly, EditAnywhere)
+		UAnimMontage* FireIronsightsMontage;
 
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
-	TSubclassOf<UGameplayEffect> DamageGameplayEffect;
+		UPROPERTY(BlueprintReadOnly, EditAnywhere)
+		TSubclassOf<AGDProjectile> ProjectileClass;
 
-	/** Actually activate ability, do not call this directly. We'll call it from APAHeroCharacter::ActivateAbilitiesWithTags(). */
-	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
+		UPROPERTY(BlueprintReadOnly, EditAnywhere)
+		TSubclassOf<UGameplayEffect> DamageGameplayEffect;
 
-protected:
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
-	float Range;
+		/** Actually activate ability, do not call this directly. We'll call it from APAHeroCharacter::ActivateAbilitiesWithTags(). */
+		virtual void ActivateAbility(
+			const FGameplayAbilitySpecHandle     Handle, const FGameplayAbilityActorInfo* ActorInfo,
+			const FGameplayAbilityActivationInfo ActivationInfo,
+			const FGameplayEventData*            TriggerEventData
+			) override;
 
-	UPROPERTY(BlueprintReadOnly, EditAnywhere)
-	float Damage;
+	protected:
+		UPROPERTY(BlueprintReadOnly, EditAnywhere)
+		float Range;
 
-	UFUNCTION()
-	void OnCancelled(FGameplayTag EventTag, FGameplayEventData EventData);
+		UPROPERTY(BlueprintReadOnly, EditAnywhere)
+		float Damage;
 
-	UFUNCTION()
-	void OnCompleted(FGameplayTag EventTag, FGameplayEventData EventData);
+		UFUNCTION()
+		void OnCancelled(FGameplayTag EventTag, FGameplayEventData EventData);
 
-	UFUNCTION()
-	void EventReceived(FGameplayTag EventTag, FGameplayEventData EventData);
+		UFUNCTION()
+		void OnCompleted(FGameplayTag EventTag, FGameplayEventData EventData);
+
+		UFUNCTION()
+		void EventReceived(FGameplayTag EventTag, FGameplayEventData EventData);
 };

@@ -11,26 +11,30 @@
 void AGDPlayerController::CreateHUD()
 {
 	// Only create once
-	if (UIHUDWidget)
+	if(UIHUDWidget)
 	{
 		return;
 	}
 
-	if (!UIHUDWidgetClass)
+	if(!UIHUDWidgetClass)
 	{
-		UE_LOG(LogTemp, Error, TEXT("%s() Missing UIHUDWidgetClass. Please fill in on the Blueprint of the PlayerController."), *FString(__FUNCTION__));
+		UE_LOG(
+			LogTemp, Error,
+			TEXT("%s() Missing UIHUDWidgetClass. Please fill in on the Blueprint of the PlayerController."),
+			*FString(__FUNCTION__)
+			);
 		return;
 	}
 
 	// Only create a HUD for local player
-	if (!IsLocalPlayerController())
+	if(!IsLocalPlayerController())
 	{
 		return;
 	}
 
 	// Need a valid PlayerState to get attributes from
 	AGDPlayerState* PS = GetPlayerState<AGDPlayerState>();
-	if (!PS)
+	if(!PS)
 	{
 		return;
 	}
@@ -56,18 +60,23 @@ void AGDPlayerController::CreateHUD()
 	UIHUDWidget->SetHeroLevel(PS->GetCharacterLevel());
 }
 
-UGDHUDWidget * AGDPlayerController::GetHUD()
+UGDHUDWidget* AGDPlayerController::GetHUD()
 {
 	return UIHUDWidget;
 }
 
 void AGDPlayerController::ShowDamageNumber_Implementation(float DamageAmount, AGDCharacterBase* TargetCharacter)
 {
-	if (TargetCharacter && DamageNumberClass)
+	if(TargetCharacter && DamageNumberClass)
 	{
-		UGDDamageTextWidgetComponent* DamageText = NewObject<UGDDamageTextWidgetComponent>(TargetCharacter, DamageNumberClass);
+		UGDDamageTextWidgetComponent* DamageText = NewObject<UGDDamageTextWidgetComponent>(
+			TargetCharacter, DamageNumberClass
+			);
 		DamageText->RegisterComponent();
-		DamageText->AttachToComponent(TargetCharacter->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform);
+		DamageText->AttachToComponent(
+			TargetCharacter->GetRootComponent(),
+			FAttachmentTransformRules::KeepRelativeTransform
+			);
 		DamageText->SetDamageText(DamageAmount);
 	}
 }
@@ -79,7 +88,7 @@ bool AGDPlayerController::ShowDamageNumber_Validate(float DamageAmount, AGDChara
 
 void AGDPlayerController::SetRespawnCountdown_Implementation(float RespawnTimeRemaining)
 {
-	if (UIHUDWidget)
+	if(UIHUDWidget)
 	{
 		UIHUDWidget->SetRespawnCountdown(RespawnTimeRemaining);
 	}
@@ -96,7 +105,7 @@ void AGDPlayerController::OnPossess(APawn* InPawn)
 	Super::OnPossess(InPawn);
 
 	AGDPlayerState* PS = GetPlayerState<AGDPlayerState>();
-	if (PS)
+	if(PS)
 	{
 		// Init ASC with PS (Owner) and our new Pawn (AvatarActor)
 		PS->GetAbilitySystemComponent()->InitAbilityActorInfo(PS, InPawn);

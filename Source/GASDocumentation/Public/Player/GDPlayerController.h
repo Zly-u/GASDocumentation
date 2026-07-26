@@ -14,35 +14,35 @@ UCLASS()
 class GASDOCUMENTATION_API AGDPlayerController : public APlayerController
 {
 	GENERATED_BODY()
-	
-public:
-	void CreateHUD();
 
-	UPROPERTY(EditAnywhere, Category = "GASDocumentation|UI")
-	TSubclassOf<class UGDDamageTextWidgetComponent> DamageNumberClass;
+	public:
+		void CreateHUD();
 
-	class UGDHUDWidget* GetHUD();
+		UPROPERTY(EditAnywhere, Category = "GASDocumentation|UI")
+		TSubclassOf<class UGDDamageTextWidgetComponent> DamageNumberClass;
 
-	UFUNCTION(Client, Reliable, WithValidation)
-	void ShowDamageNumber(float DamageAmount, AGDCharacterBase* TargetCharacter);
-	void ShowDamageNumber_Implementation(float DamageAmount, AGDCharacterBase* TargetCharacter);
-	bool ShowDamageNumber_Validate(float DamageAmount, AGDCharacterBase* TargetCharacter);
+		class UGDHUDWidget* GetHUD();
 
-	// Simple way to RPC to the client the countdown until they respawn from the GameMode. Will be latency amount of out sync with the Server.
-	UFUNCTION(Client, Reliable, WithValidation)
-	void SetRespawnCountdown(float RespawnTimeRemaining);
-	void SetRespawnCountdown_Implementation(float RespawnTimeRemaining);
-	bool SetRespawnCountdown_Validate(float RespawnTimeRemaining);
+		UFUNCTION(Client, Reliable, WithValidation)
+		void ShowDamageNumber(float DamageAmount, AGDCharacterBase* TargetCharacter);
+		void ShowDamageNumber_Implementation(float DamageAmount, AGDCharacterBase* TargetCharacter);
+		bool ShowDamageNumber_Validate(float DamageAmount, AGDCharacterBase* TargetCharacter);
 
-protected:
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "GASDocumentation|UI")
-	TSubclassOf<class UGDHUDWidget> UIHUDWidgetClass;
+		// Simple way to RPC to the client the countdown until they respawn from the GameMode. Will be latency amount of out sync with the Server.
+		UFUNCTION(Client, Reliable, WithValidation)
+		void SetRespawnCountdown(float RespawnTimeRemaining);
+		void SetRespawnCountdown_Implementation(float RespawnTimeRemaining);
+		bool SetRespawnCountdown_Validate(float RespawnTimeRemaining);
 
-	UPROPERTY(BlueprintReadWrite, Category = "GASDocumentation|UI")
-	class UGDHUDWidget* UIHUDWidget;
+	protected:
+		UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "GASDocumentation|UI")
+		TSubclassOf<class UGDHUDWidget> UIHUDWidgetClass;
 
-	// Server only
-	virtual void OnPossess(APawn* InPawn) override;
+		UPROPERTY(BlueprintReadWrite, Category = "GASDocumentation|UI")
+		class UGDHUDWidget* UIHUDWidget;
 
-	virtual void OnRep_PlayerState() override;
+		// Server only
+		virtual void OnPossess(APawn* InPawn) override;
+
+		virtual void OnRep_PlayerState() override;
 };

@@ -13,7 +13,7 @@ UCLASS()
 class GASDOCUMENTATION_API AGDHeroAIController : public AAIController
 {
 	GENERATED_BODY()
-	
-public:
-	AGDHeroAIController();
+
+	public:
+		AGDHeroAIController();
 };

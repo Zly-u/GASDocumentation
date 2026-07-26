@@ -15,6 +15,4 @@ class GASDOCUMENTATION_API UGDBlueprintLibrary : public UBlueprintFunctionLibrar
 {
 	GENERATED_BODY()
 
-public:
-
 };

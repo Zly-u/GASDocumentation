@@ -33,12 +33,12 @@ AGDPlayerState::AGDPlayerState()
 	DeadTag = FGameplayTag::RequestGameplayTag(FName("State.Dead"));
 }
 
-UAbilitySystemComponent * AGDPlayerState::GetAbilitySystemComponent() const
+UAbilitySystemComponent* AGDPlayerState::GetAbilitySystemComponent() const
 {
 	return AbilitySystemComponent;
 }
 
-UGDAttributeSetBase * AGDPlayerState::GetAttributeSetBase() const
+UGDAttributeSetBase* AGDPlayerState::GetAttributeSetBase() const
 {
 	return AttributeSetBase;
 }
@@ -51,10 +51,10 @@ bool AGDPlayerState::IsAlive() const
 void AGDPlayerState::ShowAbilityConfirmCancelText(bool ShowText)
 {
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->ShowAbilityConfirmCancelText(ShowText);
 		}
@@ -145,37 +145,70 @@ void AGDPlayerState::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (AbilitySystemComponent)
+	if(AbilitySystemComponent)
 	{
 		// Attribute change callbacks
-		HealthChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetHealthAttribute()).AddUObject(this, &AGDPlayerState::HealthChanged);
-		MaxHealthChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetMaxHealthAttribute()).AddUObject(this, &AGDPlayerState::MaxHealthChanged);
-		HealthRegenRateChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetHealthRegenRateAttribute()).AddUObject(this, &AGDPlayerState::HealthRegenRateChanged);
-		ManaChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetManaAttribute()).AddUObject(this, &AGDPlayerState::ManaChanged);
-		MaxManaChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetMaxManaAttribute()).AddUObject(this, &AGDPlayerState::MaxManaChanged);
-		ManaRegenRateChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetManaRegenRateAttribute()).AddUObject(this, &AGDPlayerState::ManaRegenRateChanged);
-		StaminaChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetStaminaAttribute()).AddUObject(this, &AGDPlayerState::StaminaChanged);
-		MaxStaminaChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetMaxStaminaAttribute()).AddUObject(this, &AGDPlayerState::MaxStaminaChanged);
-		StaminaRegenRateChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetStaminaRegenRateAttribute()).AddUObject(this, &AGDPlayerState::StaminaRegenRateChanged);
-		XPChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetXPAttribute()).AddUObject(this, &AGDPlayerState::XPChanged);
-		GoldChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetGoldAttribute()).AddUObject(this, &AGDPlayerState::GoldChanged);
-		CharacterLevelChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetCharacterLevelAttribute()).AddUObject(this, &AGDPlayerState::CharacterLevelChanged);
+		HealthChangedDelegateHandle = AbilitySystemComponent->
+		                              GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetHealthAttribute()).
+		                              AddUObject(this, &AGDPlayerState::HealthChanged);
+		MaxHealthChangedDelegateHandle = AbilitySystemComponent->
+		                                 GetGameplayAttributeValueChangeDelegate(
+			                                 AttributeSetBase->GetMaxHealthAttribute()
+			                                 ).AddUObject(this, &AGDPlayerState::MaxHealthChanged);
+		HealthRegenRateChangedDelegateHandle = AbilitySystemComponent->
+		                                       GetGameplayAttributeValueChangeDelegate(
+			                                       AttributeSetBase->GetHealthRegenRateAttribute()
+			                                       ).AddUObject(this, &AGDPlayerState::HealthRegenRateChanged);
+		ManaChangedDelegateHandle = AbilitySystemComponent->
+		                            GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetManaAttribute()).
+		                            AddUObject(this, &AGDPlayerState::ManaChanged);
+		MaxManaChangedDelegateHandle = AbilitySystemComponent->
+		                               GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetMaxManaAttribute()).
+		                               AddUObject(this, &AGDPlayerState::MaxManaChanged);
+		ManaRegenRateChangedDelegateHandle = AbilitySystemComponent->
+		                                     GetGameplayAttributeValueChangeDelegate(
+			                                     AttributeSetBase->GetManaRegenRateAttribute()
+			                                     ).AddUObject(this, &AGDPlayerState::ManaRegenRateChanged);
+		StaminaChangedDelegateHandle = AbilitySystemComponent->
+		                               GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetStaminaAttribute()).
+		                               AddUObject(this, &AGDPlayerState::StaminaChanged);
+		MaxStaminaChangedDelegateHandle = AbilitySystemComponent->
+		                                  GetGameplayAttributeValueChangeDelegate(
+			                                  AttributeSetBase->GetMaxStaminaAttribute()
+			                                  ).AddUObject(this, &AGDPlayerState::MaxStaminaChanged);
+		StaminaRegenRateChangedDelegateHandle = AbilitySystemComponent->
+		                                        GetGameplayAttributeValueChangeDelegate(
+			                                        AttributeSetBase->GetStaminaRegenRateAttribute()
+			                                        ).AddUObject(this, &AGDPlayerState::StaminaRegenRateChanged);
+		XPChangedDelegateHandle = AbilitySystemComponent->
+		                          GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetXPAttribute()).
+		                          AddUObject(this, &AGDPlayerState::XPChanged);
+		GoldChangedDelegateHandle = AbilitySystemComponent->
+		                            GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetGoldAttribute()).
+		                            AddUObject(this, &AGDPlayerState::GoldChanged);
+		CharacterLevelChangedDelegateHandle = AbilitySystemComponent->
+		                                      GetGameplayAttributeValueChangeDelegate(
+			                                      AttributeSetBase->GetCharacterLevelAttribute()
+			                                      ).AddUObject(this, &AGDPlayerState::CharacterLevelChanged);
 
 		// Tag change callbacks
-		AbilitySystemComponent->RegisterGameplayTagEvent(FGameplayTag::RequestGameplayTag(FName("State.Debuff.Stun")), EGameplayTagEventType::NewOrRemoved).AddUObject(this, &AGDPlayerState::StunTagChanged);
+		AbilitySystemComponent->RegisterGameplayTagEvent(
+			FGameplayTag::RequestGameplayTag(FName("State.Debuff.Stun")),
+			EGameplayTagEventType::NewOrRemoved
+			).AddUObject(this, &AGDPlayerState::StunTagChanged);
 	}
 }
 
-void AGDPlayerState::HealthChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::HealthChanged(const FOnAttributeChangeData& Data)
 {
 	float Health = Data.NewValue;
 
 	// Update floating status bar
 	AGDHeroCharacter* Hero = Cast<AGDHeroCharacter>(GetPawn());
-	if (Hero)
+	if(Hero)
 	{
 		UGDFloatingStatusBarWidget* HeroFloatingStatusBar = Hero->GetFloatingStatusBar();
-		if (HeroFloatingStatusBar)
+		if(HeroFloatingStatusBar)
 		{
 			HeroFloatingStatusBar->SetHealthPercentage(Health / GetMaxHealth());
 		}
@@ -185,25 +218,25 @@ void AGDPlayerState::HealthChanged(const FOnAttributeChangeData & Data)
 	// Handled in the UI itself using the AsyncTaskAttributeChanged node as an example how to do it in Blueprint
 
 	// If the player died, handle death
-	if (!IsAlive() && !AbilitySystemComponent->HasMatchingGameplayTag(DeadTag))
+	if(!IsAlive() && !AbilitySystemComponent->HasMatchingGameplayTag(DeadTag))
 	{
-		if (Hero)
+		if(Hero)
 		{
 			Hero->Die();
 		}
 	}
 }
 
-void AGDPlayerState::MaxHealthChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::MaxHealthChanged(const FOnAttributeChangeData& Data)
 {
 	float MaxHealth = Data.NewValue;
 
 	// Update floating status bar
 	AGDHeroCharacter* Hero = Cast<AGDHeroCharacter>(GetPawn());
-	if (Hero)
+	if(Hero)
 	{
 		UGDFloatingStatusBarWidget* HeroFloatingStatusBar = Hero->GetFloatingStatusBar();
-		if (HeroFloatingStatusBar)
+		if(HeroFloatingStatusBar)
 		{
 			HeroFloatingStatusBar->SetHealthPercentage(GetHealth() / MaxHealth);
 		}
@@ -211,42 +244,42 @@ void AGDPlayerState::MaxHealthChanged(const FOnAttributeChangeData & Data)
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetMaxHealth(MaxHealth);
 		}
 	}
 }
 
-void AGDPlayerState::HealthRegenRateChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::HealthRegenRateChanged(const FOnAttributeChangeData& Data)
 {
 	float HealthRegenRate = Data.NewValue;
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetHealthRegenRate(HealthRegenRate);
 		}
 	}
 }
 
-void AGDPlayerState::ManaChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::ManaChanged(const FOnAttributeChangeData& Data)
 {
 	float Mana = Data.NewValue;
 
 	// Update floating status bar
 	AGDHeroCharacter* Hero = Cast<AGDHeroCharacter>(GetPawn());
-	if (Hero)
+	if(Hero)
 	{
 		UGDFloatingStatusBarWidget* HeroFloatingStatusBar = Hero->GetFloatingStatusBar();
-		if (HeroFloatingStatusBar)
+		if(HeroFloatingStatusBar)
 		{
 			HeroFloatingStatusBar->SetManaPercentage(Mana / GetMaxMana());
 		}
@@ -256,16 +289,16 @@ void AGDPlayerState::ManaChanged(const FOnAttributeChangeData & Data)
 	// Handled in the UI itself using the AsyncTaskAttributeChanged node as an example how to do it in Blueprint
 }
 
-void AGDPlayerState::MaxManaChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::MaxManaChanged(const FOnAttributeChangeData& Data)
 {
 	float MaxMana = Data.NewValue;
 
 	// Update floating status bar
 	AGDHeroCharacter* Hero = Cast<AGDHeroCharacter>(GetPawn());
-	if (Hero)
+	if(Hero)
 	{
 		UGDFloatingStatusBarWidget* HeroFloatingStatusBar = Hero->GetFloatingStatusBar();
-		if (HeroFloatingStatusBar)
+		if(HeroFloatingStatusBar)
 		{
 			HeroFloatingStatusBar->SetManaPercentage(GetMana() / MaxMana);
 		}
@@ -273,33 +306,33 @@ void AGDPlayerState::MaxManaChanged(const FOnAttributeChangeData & Data)
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetMaxMana(MaxMana);
 		}
 	}
 }
 
-void AGDPlayerState::ManaRegenRateChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::ManaRegenRateChanged(const FOnAttributeChangeData& Data)
 {
 	float ManaRegenRate = Data.NewValue;
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetManaRegenRate(ManaRegenRate);
 		}
 	}
 }
 
-void AGDPlayerState::StaminaChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::StaminaChanged(const FOnAttributeChangeData& Data)
 {
 	float Stamina = Data.NewValue;
 
@@ -307,80 +340,80 @@ void AGDPlayerState::StaminaChanged(const FOnAttributeChangeData & Data)
 	// Handled in the UI itself using the AsyncTaskAttributeChanged node as an example how to do it in Blueprint
 }
 
-void AGDPlayerState::MaxStaminaChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::MaxStaminaChanged(const FOnAttributeChangeData& Data)
 {
 	float MaxStamina = Data.NewValue;
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetMaxStamina(MaxStamina);
 		}
 	}
 }
 
-void AGDPlayerState::StaminaRegenRateChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::StaminaRegenRateChanged(const FOnAttributeChangeData& Data)
 {
 	float StaminaRegenRate = Data.NewValue;
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetStaminaRegenRate(StaminaRegenRate);
 		}
 	}
 }
 
-void AGDPlayerState::XPChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::XPChanged(const FOnAttributeChangeData& Data)
 {
 	float XP = Data.NewValue;
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetExperience(XP);
 		}
 	}
 }
 
-void AGDPlayerState::GoldChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::GoldChanged(const FOnAttributeChangeData& Data)
 {
 	float Gold = Data.NewValue;
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetGold(Gold);
 		}
 	}
 }
 
-void AGDPlayerState::CharacterLevelChanged(const FOnAttributeChangeData & Data)
+void AGDPlayerState::CharacterLevelChanged(const FOnAttributeChangeData& Data)
 {
 	float CharacterLevel = Data.NewValue;
 
 	// Update the HUD
 	AGDPlayerController* PC = Cast<AGDPlayerController>(GetOwner());
-	if (PC)
+	if(PC)
 	{
 		UGDHUDWidget* HUD = PC->GetHUD();
-		if (HUD)
+		if(HUD)
 		{
 			HUD->SetHeroLevel(CharacterLevel);
 		}
@@ -389,7 +422,7 @@ void AGDPlayerState::CharacterLevelChanged(const FOnAttributeChangeData & Data)
 
 void AGDPlayerState::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
-	if (NewCount > 0)
+	if(NewCount > 0)
 	{
 		FGameplayTagContainer AbilityTagsToCancel;
 		AbilityTagsToCancel.AddTag(FGameplayTag::RequestGameplayTag(FName("Ability")));

@@ -13,14 +13,14 @@ UCLASS()
 class GASDOCUMENTATION_API UGDFloatingStatusBarWidget : public UUserWidget
 {
 	GENERATED_BODY()
-	
-public:
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
-	void SetHealthPercentage(float HealthPercentage);
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
-	void SetManaPercentage(float ManaPercentage);
+	public:
+		UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
+		void SetHealthPercentage(float HealthPercentage);
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
-	void SetCharacterName(const FText& NewName);
+		UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
+		void SetManaPercentage(float ManaPercentage);
+
+		UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
+		void SetCharacterName(const FText& NewName);
 };

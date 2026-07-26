@@ -9,7 +9,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "UI/GDFloatingStatusBarWidget.h"
 
-AGDMinionCharacter::AGDMinionCharacter(const class FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
+AGDMinionCharacter::AGDMinionCharacter(const class FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
 {
 	// Create ability system component, and set it to be explicitly replicated
 	HardRefAbilitySystemComponent = CreateDefaultSubobject<UGDAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
@@ -29,7 +30,7 @@ AGDMinionCharacter::AGDMinionCharacter(const class FObjectInitializer& ObjectIni
 	// Set our parent's TWeakObjectPtr
 	AttributeSetBase = HardRefAttributeSetBase;
 
-	GetCapsuleComponent()->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
 	UIFloatingStatusBarComponent = CreateDefaultSubobject<UWidgetComponent>(FName("UIFloatingStatusBarComponent"));
 	UIFloatingStatusBarComponent->SetupAttachment(RootComponent);
@@ -37,10 +38,20 @@ AGDMinionCharacter::AGDMinionCharacter(const class FObjectInitializer& ObjectIni
 	UIFloatingStatusBarComponent->SetWidgetSpace(EWidgetSpace::Screen);
 	UIFloatingStatusBarComponent->SetDrawSize(FVector2D(500, 500));
 
-	UIFloatingStatusBarClass = StaticLoadClass(UObject::StaticClass(), nullptr, TEXT("/Game/GASDocumentation/UI/UI_FloatingStatusBar_Minion.UI_FloatingStatusBar_Minion_C"));
-	if (!UIFloatingStatusBarClass)
+	UIFloatingStatusBarClass = StaticLoadClass(
+		UObject::StaticClass(), nullptr,
+		TEXT(
+			"/Game/GASDocumentation/UI/UI_FloatingStatusBar_Minion.UI_FloatingStatusBar_Minion_C"
+			)
+		);
+	if(!UIFloatingStatusBarClass)
 	{
-		UE_LOG(LogTemp, Error, TEXT("%s() Failed to find UIFloatingStatusBarClass. If it was moved, please update the reference location in C++."), *FString(__FUNCTION__));
+		UE_LOG(
+			LogTemp, Error,
+			TEXT(
+				"%s() Failed to find UIFloatingStatusBarClass. If it was moved, please update the reference location in C++."
+			), *FString(__FUNCTION__)
+			);
 	}
 }
 
@@ -48,7 +59,7 @@ void AGDMinionCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (AbilitySystemComponent.IsValid())
+	if(AbilitySystemComponent.IsValid())
 	{
 		AbilitySystemComponent->InitAbilityActorInfo(this, this);
 		InitializeAttributes();
@@ -57,12 +68,12 @@ void AGDMinionCharacter::BeginPlay()
 
 		// Setup FloatingStatusBar UI for Locally Owned Players only, not AI or the server's copy of the PlayerControllers
 		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-		if (PC && PC->IsLocalPlayerController())
+		if(PC && PC->IsLocalPlayerController())
 		{
-			if (UIFloatingStatusBarClass)
+			if(UIFloatingStatusBarClass)
 			{
 				UIFloatingStatusBar = CreateWidget<UGDFloatingStatusBarWidget>(PC, UIFloatingStatusBarClass);
-				if (UIFloatingStatusBar && UIFloatingStatusBarComponent)
+				if(UIFloatingStatusBar && UIFloatingStatusBarComponent)
 				{
 					UIFloatingStatusBarComponent->SetWidget(UIFloatingStatusBar);
 
@@ -75,25 +86,30 @@ void AGDMinionCharacter::BeginPlay()
 		}
 
 		// Attribute change callbacks
-		HealthChangedDelegateHandle = AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetHealthAttribute()).AddUObject(this, &AGDMinionCharacter::HealthChanged);
+		HealthChangedDelegateHandle = AbilitySystemComponent->
+		                              GetGameplayAttributeValueChangeDelegate(AttributeSetBase->GetHealthAttribute()).
+		                              AddUObject(this, &AGDMinionCharacter::HealthChanged);
 
 		// Tag change callbacks
-		AbilitySystemComponent->RegisterGameplayTagEvent(FGameplayTag::RequestGameplayTag(FName("State.Debuff.Stun")), EGameplayTagEventType::NewOrRemoved).AddUObject(this, &AGDMinionCharacter::StunTagChanged);
+		AbilitySystemComponent->RegisterGameplayTagEvent(
+			FGameplayTag::RequestGameplayTag(FName("State.Debuff.Stun")),
+			EGameplayTagEventType::NewOrRemoved
+			).AddUObject(this, &AGDMinionCharacter::StunTagChanged);
 	}
 }
 
-void AGDMinionCharacter::HealthChanged(const FOnAttributeChangeData & Data)
+void AGDMinionCharacter::HealthChanged(const FOnAttributeChangeData& Data)
 {
 	float Health = Data.NewValue;
 
 	// Update floating status bar
-	if (UIFloatingStatusBar)
+	if(UIFloatingStatusBar)
 	{
 		UIFloatingStatusBar->SetHealthPercentage(Health / GetMaxHealth());
 	}
 
 	// If the minion died, handle death
-	if (!IsAlive() && !AbilitySystemComponent->HasMatchingGameplayTag(DeadTag))
+	if(!IsAlive() && !AbilitySystemComponent->HasMatchingGameplayTag(DeadTag))
 	{
 		Die();
 	}
@@ -101,7 +117,7 @@ void AGDMinionCharacter::HealthChanged(const FOnAttributeChangeData & Data)
 
 void AGDMinionCharacter::StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
-	if (NewCount > 0)
+	if(NewCount > 0)
 	{
 		FGameplayTagContainer AbilityTagsToCancel;
 		AbilityTagsToCancel.AddTag(FGameplayTag::RequestGameplayTag(FName("Ability")));

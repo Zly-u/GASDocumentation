@@ -7,40 +7,58 @@
 
 UGDGA_CharacterJump::UGDGA_CharacterJump()
 {
-	AbilityInputID = EGDAbilityInputID::Jump;
+	AbilityInputID   = EGDAbilityInputID::Jump;
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	SetAssetTags(FGameplayTagContainer(FGameplayTag::RequestGameplayTag(FName("Ability.Jump"))));
 
 }
 
-void UGDGA_CharacterJump::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo * ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData * TriggerEventData)
+void UGDGA_CharacterJump::ActivateAbility(
+	const FGameplayAbilitySpecHandle     Handle,
+	const FGameplayAbilityActorInfo*     ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo,
+	const FGameplayEventData*            TriggerEventData
+	)
 {
-	if (HasAuthorityOrPredictionKey(ActorInfo, &ActivationInfo))
+	if(HasAuthorityOrPredictionKey(ActorInfo, &ActivationInfo))
 	{
-		if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
+		if(!CommitAbility(Handle, ActorInfo, ActivationInfo))
 		{
 			EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		}
 
-		ACharacter * Character = CastChecked<ACharacter>(ActorInfo->AvatarActor.Get());
+		ACharacter* Character = CastChecked<ACharacter>(ActorInfo->AvatarActor.Get());
 		Character->Jump();
 	}
 }
 
-bool UGDGA_CharacterJump::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo * ActorInfo, const FGameplayTagContainer * SourceTags, const FGameplayTagContainer * TargetTags, OUT FGameplayTagContainer * OptionalRelevantTags) const
+bool UGDGA_CharacterJump::CanActivateAbility(
+	const FGameplayAbilitySpecHandle Handle,
+	const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayTagContainer*     SourceTags,
+	const FGameplayTagContainer*     TargetTags,
+	OUT FGameplayTagContainer*       OptionalRelevantTags
+	) const
 {
-	if (!Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags))
+	if(!Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags))
 	{
 		return false;
 	}
 
-	const AGDCharacterBase* Character = CastChecked<AGDCharacterBase>(ActorInfo->AvatarActor.Get(), ECastCheckedType::NullAllowed);
+	const AGDCharacterBase* Character = CastChecked<AGDCharacterBase>(
+		ActorInfo->AvatarActor.Get(),
+		ECastCheckedType::NullAllowed
+		);
 	return Character && Character->CanJump();
 }
 
-void UGDGA_CharacterJump::InputReleased(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo * ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo)
+void UGDGA_CharacterJump::InputReleased(
+	const FGameplayAbilitySpecHandle     Handle,
+	const FGameplayAbilityActorInfo*     ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo
+	)
 {
-	if (ActorInfo != NULL && ActorInfo->AvatarActor != NULL)
+	if(ActorInfo != nullptr && ActorInfo->AvatarActor != nullptr)
 	{
 		CancelAbility(Handle, ActorInfo, ActivationInfo, true);
 	}
@@ -53,16 +71,26 @@ void UGDGA_CharacterJump::InputReleased(const FGameplayAbilitySpecHandle Handle,
  *	Montage that *it* played was still playing, and if so, to cancel it. If this is something we need to support, we may need some
  *	light weight data structure to represent 'non intanced abilities in action' with a way to cancel/end them.
  */
-void UGDGA_CharacterJump::CancelAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo * ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateCancelAbility)
+void UGDGA_CharacterJump::CancelAbility(
+	const FGameplayAbilitySpecHandle     Handle,
+	const FGameplayAbilityActorInfo*     ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo,
+	bool                                 bReplicateCancelAbility
+	)
 {
-	if (ScopeLockCount > 0)
+	if(ScopeLockCount > 0)
 	{
-		WaitingToExecute.Add(FPostLockDelegate::CreateUObject(this, &UGDGA_CharacterJump::CancelAbility, Handle, ActorInfo, ActivationInfo, bReplicateCancelAbility));
+		WaitingToExecute.Add(
+			FPostLockDelegate::CreateUObject(
+				this, &UGDGA_CharacterJump::CancelAbility, Handle,
+				ActorInfo, ActivationInfo, bReplicateCancelAbility
+				)
+			);
 		return;
 	}
 
 	Super::CancelAbility(Handle, ActorInfo, ActivationInfo, bReplicateCancelAbility);
 
-	ACharacter * Character = CastChecked<ACharacter>(ActorInfo->AvatarActor.Get());
+	ACharacter* Character = CastChecked<ACharacter>(ActorInfo->AvatarActor.Get());
 	Character->StopJumping();
 }
