@@ -56,4 +56,5 @@
   "AdditionalRootDirectories": [],
   "AdditionalPluginDirectories": [],
   "EpicSampleNameHash": ""
+			"Enabled": false,
 }
